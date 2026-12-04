@@ -9,7 +9,12 @@ import (
 	"github.com/go-sql-driver/mysql"
 )
 
+// Global database connection pool
+var DB *sql.DB
+
 func ConnectDatabase() (*sql.DB, error) {
+	var err error
+
 	cfg := mysql.Config{
 		User:   os.Getenv("DB_USERNAME"),
 		Passwd: os.Getenv("DB_PASSWORD"),
@@ -36,6 +41,9 @@ func ConnectDatabase() (*sql.DB, error) {
 	db.SetMaxOpenConns(10)
 	db.SetMaxIdleConns(5)
 	db.SetConnMaxLifetime(5 * time.Minute)
+
+	// IMPORTANT: Assign to the global variable
+	DB = db
 
 	return db, nil
 }
