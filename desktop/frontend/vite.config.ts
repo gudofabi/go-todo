@@ -1,0 +1,24 @@
+import { defineConfig, loadEnv } from "vite";
+import vue from "@vitejs/plugin-vue";
+import wails from "@wailsio/runtime/plugins/vite";
+import tailwindcss from '@tailwindcss/vite'
+
+// https://vitejs.dev/config/
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+
+  return {
+    server: {
+      host: "127.0.0.1",
+      port: Number(process.env.WAILS_VITE_PORT) || 9245,
+      strictPort: true,
+      proxy: {
+        '/api': {
+          target: new URL(env.VITE_API_URL).origin,
+          changeOrigin: true,
+        },
+      },
+    },
+    plugins: [vue(), wails("./bindings"), tailwindcss()],
+  };
+});
