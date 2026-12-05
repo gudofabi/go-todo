@@ -5,7 +5,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"go-todo/filters"
 	"go-todo/models"
+	"go-todo/pagination"
 	"go-todo/repositories"
 )
 
@@ -13,8 +15,28 @@ type TodoService struct {
 	repository repositories.TodoRepository
 }
 
-func (s *TodoService) FindAll() ([]models.Todo, error) {
-	return s.repository.FindAll()
+func (s *TodoService) FindAll(
+	filter filters.TodoFilter,
+) (pagination.PaginatedResponse[models.Todo], error) {
+
+	filter.Pagination = pagination.New(
+		filter.Page,
+		filter.PerPage,
+	)
+
+	filter.Search = strings.TrimSpace(filter.Search)
+
+	todos, total, err := s.repository.FindAll(filter)
+
+	if err != nil {
+		return pagination.PaginatedResponse[models.Todo]{}, err
+	}
+
+	return pagination.NewResponse(
+		todos,
+		filter.Pagination,
+		total,
+	), nil
 }
 
 func (s *TodoService) FindByID(
